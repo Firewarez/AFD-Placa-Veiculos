@@ -1,0 +1,42 @@
+# Formato: palavra;esperado   (esperado = aceita | rejeita)
+# <vazia> representa a palavra vazia. Linhas com # sao comentarios.
+
+# ---- Obrigatorias do tema (anexo) ----
+ABC-1234;aceita
+ABC1D23;aceita
+ABC1234;rejeita
+AB-1234;rejeita
+ABC-1D23;rejeita
+abc1d23;rejeita
+ABC1D234;rejeita
+XYZ-0000;aceita
+
+# ---- Nossas: 10 aceitas (bordas) ----
+AAA-0000;aceita
+ZZZ-9999;aceita
+AAA0A00;aceita
+ZZZ9Z99;aceita
+QWE-5678;aceita
+BRA2E19;aceita
+MNO-0123;aceita
+PQR1S23;aceita
+JKL-4321;aceita
+HGF7A00;aceita
+
+# ---- Nossas: 10 rejeitadas (bordas) ----
+<vazia>;rejeita
+ABC-123;rejeita
+ABC-12345;rejeita
+ABC1D2;rejeita
+ABC12D3;rejeita
+ABC-12A4;rejeita
+ABC_1234;rejeita
+ABC-1234-;rejeita
+-ABC1234;rejeita
+abc-1234;rejeita
+
+# ---- Nossas: pegam estados misturados (ex.: q4 usado pelos dois formatos) ----
+ABC12345;rejeita
+ABC-D23;rejeita
+ABC1-234;rejeita
+ABC--123;rejeita
