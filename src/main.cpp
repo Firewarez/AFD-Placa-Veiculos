@@ -7,6 +7,7 @@
 #include <utility>
 #include <set>
 #include <string>
+#include <cctype>
 
 void RegEx() {
 
@@ -40,8 +41,9 @@ void RegEx() {
 		delta[{"q7_ant", d}] = "q8_ant";
 	}
 
-	for (char l = 'A'; l <= 'Z'; l++) {
-		delta[{"q4", l}] = "q5_ant";
+	// Antigo sem hifen
+	for (char d = '0'; d <= '9'; d++) {
+		delta[{"q4", d}] = "q5_ant";
 	}
 
 	// Mercosul
@@ -63,6 +65,7 @@ void RegEx() {
 		if (delta.count({ atual, c }) == 0) return; // se a transição não existir, a placa é inválida
 		atual = delta[{ atual, c }]; // Atualiza o estado atual com base na função de transição
 		if ((c < 'A' || c > 'Z') && (c < '0' || c > '9') && (c != '-')) return; // se o caractere não for uma letra, número ou hífen, a placa é inválida
+		if (c != '-' && !std::isupper(c)) return; // se o caractere não for maiúscula, a placa é inválida
 
 	}
 
