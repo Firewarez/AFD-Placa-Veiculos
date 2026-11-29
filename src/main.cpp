@@ -10,7 +10,7 @@
 void RegEx(std::string n) {
 
 	std::string atual = "q0"; // Estado atual - Começa no estado inicial
-	std::set<std::string> finais = { "q7_ant", "q7_m" }; // Conjunto de estados finais
+	std::set<std::string> finais = { "A8", "q7_m" }; // Conjunto de estados finais (A8 = antigo, q7_m = Mercosul)
 	std::map<std::pair<std::string, char>, std::string> delta; // Função de transição
 
 	// Define a string placa e le a sua entrada
@@ -18,20 +18,34 @@ void RegEx(std::string n) {
 	std::getline(std::cin, placa);
 	int contador = 0; // Contador para verificar o tamanho da placa
 
-	delta[{"q4", '-'}] = "q5_ant";
+	// ---- Inicio: 3 letras A-Z (q0 -> q1 -> q2 -> q3) ----
+	// q0 = nao li nada | q1 = li 1 letra | q2 = li 2 letras
+	// q3 = li as 3 letras (decide o formato: '-' -> antigo, digito -> Mercosul)
+	for (char l = 'A'; l <= 'Z'; l++) {
+		delta[{"q0", l}] = "q1";
+		delta[{"q1", l}] = "q2";
+		delta[{"q2", l}] = "q3";
+	}
 
+	// ---- Ramo antigo: hifen + 4 digitos (q3 -'-'-> A4 -> A5 -> A6 -> A7 -> A8) ----
+	// A4 = li o hifen | A5, A6, A7 = li 1, 2, 3 digitos
+	// A8 = li os 4 digitos -> placa antiga completa (final, sem transicoes de saida)
+	delta[{"q3", '-'}] = "A4";
+	for (char d = '0'; d <= '9'; d++) {
+		delta[{"A4", d}] = "A5";
+		delta[{"A5", d}] = "A6";
+		delta[{"A6", d}] = "A7";
+		delta[{"A7", d}] = "A8";
+	}
+
+	// ---- Ramo Mercosul (q3 -0-9-> q4 -A-Z-> q5_mercosul -0-9-> q6_mercosul -0-9-> q7_m) ----
+	// TODO: falta a transicao q3 -0-9-> q4
 	for (char l = 'A'; l <= 'Z'; l++) {
 		delta[{"q4", l}] = "q5_mercosul";
 		for (char d = '0'; d <= '9'; d++) {
 			delta[{"q5_mercosul", d}] = "q6_mercosul";
 			delta[{"q6_mercosul", d}] = "q7_m";
 		}
-	}
-
-	for (char d = '0'; d <= '9'; d++) {
-		delta[{"q4", d}] = "q5_ant";
-		delta[{"q5_ant", d}] = "q6_ant";
-		delta[{"q6_ant", d}] = "q7_ant";
 	}
 
 	// Percorre a string placa e atualiza o estado atual com base na função de transição
