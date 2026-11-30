@@ -124,10 +124,12 @@ Foram realizados testes automatizados para verificar placas válidas e inválida
 
 *Resultado da execução realizada durante o desenvolvimento.*
 
-## Equipe
+## 👥 Equipe
 
-- Guilherme Di Lorenzo Pereira
-- [Nome do integrante 2]
-- [Nome do integrante 3]
-- [Nome do integrante 4]
-- [Nome do integrante 5]
+| Integrante | RGM |
+|---|---|
+| Guilherme Di Lorenzo Pereira | 37593277 |
+| Arthur Barcelos de Lucena | 38346362 |
+| Zeus Fontes Barbosa | 37300873 |
+| Gabriel Pereira Ho | 37534491 |
+| Brenno Lucas Sabino da Silva | 37663682 |
