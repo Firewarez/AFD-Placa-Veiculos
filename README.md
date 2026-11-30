@@ -133,3 +133,4 @@ Foram realizados testes automatizados para verificar placas válidas e inválida
 | Zeus Fontes Barbosa | 37300873 |
 | Gabriel Pereira Ho | 37534491 |
 | Brenno Lucas Sabino da Silva | 37663682 |
+| André Renato Lauria Martins | 38235765 |
