@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-void RegEx() {
+void RegEx(const std::string& placa) {
 
     // Estado inicial
     std::string atual = "q0";
@@ -22,10 +22,6 @@ void RegEx() {
 
     // Estado de erro
     const std::string estadoErro = "qErro";
-
-    // Entrada da placa
-    std::string placa;
-    std::getline(std::cin, placa);
 
     // Armazena o caminho percorrido
     std::vector<std::string> caminho;
@@ -114,11 +110,20 @@ void RegEx() {
     }
 
     std::cout << std::endl;
+    std::cout << "-----------------------------" << std::endl;
 }
 
 int main() {
 
-    RegEx();
+    std::string placa;
+
+    std::cout << "Digite as placas (uma por linha)." << std::endl;
+    std::cout << "Pressione Ctrl+Z e Enter para encerrar." << std::endl;
+    std::cout << "-----------------------------" << std::endl;
+
+    while (std::getline(std::cin, placa)) {
+        RegEx(placa);
+    }
 
     return 0;
 }
