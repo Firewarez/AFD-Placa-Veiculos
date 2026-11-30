@@ -1,85 +1,124 @@
-// Automato finito determinístico (AFD) para validar placas de veículos
-// Lib MAP usada para armazenar a função de transição do autômato
-// Lib Utility usada para armazenar o par de estado e caractere como chave do map
 
 #include <iostream>
 #include <map>
 #include <utility>
 #include <set>
 #include <string>
-#include <cctype>
+#include <vector>
 
 void RegEx() {
 
-	std::string atual = "q0"; // Estado atual - Começa no estado inicial
-	std::set<std::string> finais = { "q7_ant", "q8_ant", "q7_m" }; // Conjunto de estados finais
-	std::map<std::pair<std::string, char>, std::string> delta; // Função de transição
+    // Estado inicial
+    std::string atual = "q0";
 
+    // Estados finais do automato
+    std::set<std::string> finais = {
+        "q8_ant",
+        "q7_m"
+    };
 
-	std::string placa;
-	std::getline(std::cin, placa);
-	
+    // Funcao de transicao
+    std::map<std::pair<std::string, char>, std::string> delta;
 
-	// Montando as regras de transição
-	// q0 -> q1 -> q2 -> q3 || Letras
-	for (char l = 'A'; l <= 'Z'; l++) {
-		delta[{"q0", l}] = "q1";
-		delta[{"q1", l}] = "q2";
-		delta[{"q2", l}] = "q3";
-	}
-	// q3 -> q4 || Primeiro número
-	for (char d = '0'; d <= '9'; d++) {
-		delta[{"q3", d}] = "q4";
-	}
+    // Estado de erro
+    const std::string estadoErro = "qErro";
 
-	// Antigo com hifen
-	delta[{"q4", '-'}] = "q5_ant";
-	for (char d = '0'; d <= '9'; d++) {
-		delta[{"q4", d}] = "q5_ant";
-		delta[{"q5_ant", d}] = "q6_ant";
-		delta[{"q6_ant", d}] = "q7_ant";
-		delta[{"q7_ant", d}] = "q8_ant";
-	}
+    // Entrada da placa
+    std::string placa;
+    std::getline(std::cin, placa);
 
-	// Antigo sem hifen
-	for (char d = '0'; d <= '9'; d++) {
-		delta[{"q4", d}] = "q5_ant";
-	}
+    // Armazena o caminho percorrido
+    std::vector<std::string> caminho;
+    caminho.push_back(atual);
 
-	// Mercosul
-	for (char l = 'A'; l <= 'Z'; l++) {
-		delta[{"q4", l}] = "q5_mercosul";
-		
-	}
+    // Tres letras iniciais
+    for (char l = 'A'; l <= 'Z'; l++) {
+        delta[{"q0", l}] = "q1";
+        delta[{"q1", l}] = "q2";
+        delta[{"q2", l}] = "q3";
+    }
 
-	for (char d = '0'; d <= '9'; d++) {
-		delta[{"q5_mercosul", d}] = "q6_mercosul";
-		delta[{"q6_mercosul", d}] = "q7_m";
-	}
+    // Formato antigo: ABC-1234
+    delta[{"q3", '-'}] = "q4_ant";
 
-	// Percorre a string placa e atualiza o estado atual com base na função de transição
-	for (int i = 0; i < placa.size(); i++) {
-		char c = placa[i];
+    for (char d = '0'; d <= '9'; d++) {
+        delta[{"q4_ant", d}] = "q5_ant";
+        delta[{"q5_ant", d}] = "q6_ant";
+        delta[{"q6_ant", d}] = "q7_ant";
+        delta[{"q7_ant", d}] = "q8_ant";
+    }
 
+    // Formato Mercosul: ABC1D23
+    for (char d = '0'; d <= '9'; d++) {
+        delta[{"q3", d}] = "q4";
+    }
 
-		if (delta.count({ atual, c }) == 0) return; // se a transição não existir, a placa é inválida
-		atual = delta[{ atual, c }]; // Atualiza o estado atual com base na função de transição
-		if ((c < 'A' || c > 'Z') && (c < '0' || c > '9') && (c != '-')) return; // se o caractere não for uma letra, número ou hífen, a placa é inválida
-		if (c != '-' && !std::isupper(c)) return; // se o caractere não for maiúscula, a placa é inválida
+    for (char l = 'A'; l <= 'Z'; l++) {
+        delta[{"q4", l}] = "q5_mercosul";
+    }
 
-	}
+    for (char d = '0'; d <= '9'; d++) {
+        delta[{"q5_mercosul", d}] = "q6_mercosul";
+        delta[{"q6_mercosul", d}] = "q7_m";
+    }
 
-	// Verifica se o estado atual é final
-	finais.count(atual) > 0 ? std::cout << "Placa válida" : std::cout << "Placa inválida";
+    // Percorre a placa
+    for (char c : placa) {
 
-	std::cout << std::endl;
+        // Se ja estiver no estado de erro, permanece nele
+        if (atual == estadoErro) {
+            caminho.push_back(estadoErro);
+            continue;
+        }
 
-	return;
+        // Verifica se existe uma transicao
+        auto transicao = delta.find({atual, c});
+
+        if (transicao == delta.end()) {
+            atual = estadoErro;
+        } else {
+            atual = transicao->second;
+        }
+
+        // Registra o estado percorrido
+        caminho.push_back(atual);
+    }
+
+    // Verifica se a placa foi aceita
+    bool aceita = finais.count(atual) > 0;
+
+    // Exibe o resultado
+    if (aceita) {
+        std::cout << "Placa aceita" << std::endl;
+
+        if (atual == "q8_ant") {
+            std::cout << "Formato: antigo" << std::endl;
+        } else {
+            std::cout << "Formato: Mercosul" << std::endl;
+        }
+
+    } else {
+        std::cout << "Placa rejeitada" << std::endl;
+        std::cout << "Formato: nao identificado" << std::endl;
+    }
+
+    // Exibe o caminho percorrido
+    std::cout << "Caminho: ";
+
+    for (size_t i = 0; i < caminho.size(); i++) {
+        std::cout << caminho[i];
+
+        if (i < caminho.size() - 1) {
+            std::cout << " -> ";
+        }
+    }
+
+    std::cout << std::endl;
 }
 
 int main() {
 
-	RegEx();
+    RegEx();
 
-	return 0;
+    return 0;
 }
