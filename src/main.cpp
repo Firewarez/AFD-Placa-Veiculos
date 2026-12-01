@@ -1,80 +1,101 @@
-// Automato finito determinístico (AFD) para validar placas de veículos
-// Lib MAP usada para armazenar a função de transição do autômato
-// Lib Utility usada para armazenar o par de estado e caractere como chave do map
+// Automato finito deterministico (AFD) para validar placas de veiculos
+// (formato antigo ABC-1234 e formato Mercosul ABC1D23)
+//
+// Lib MAP     : armazena a funcao de transicao delta
+// Lib Utility : par (estado, caractere) usado como chave do map
+//
+// Nomes de estados (iguais ao relatorio e ao diagrama):
+//   q0..q3  -> trilho comum (3 letras)
+//   A4..A8  -> ramo antigo   (hifen + 4 digitos)
+//   M4..M7  -> ramo Mercosul (digito, letra, 2 digitos)
+//   qErro   -> poco (estado de erro)
 
 #include <iostream>
 #include <map>
 #include <utility>
 #include <set>
 #include <string>
-#include <cctype>
+
+using Transicoes = std::map<std::pair<std::string, char>, std::string>;
+
+// Proximo estado. Par (estado, simbolo) ausente do map vai para o poco,
+// o que torna delta total (todo simbolo tem destino, inclusive minusculas,
+// espaco, '_' e qualquer outro caractere fora do alfabeto).
+static std::string proximo(const Transicoes& delta, const std::string& estado, char c) {
+	auto it = delta.find({ estado, c });
+	return (it == delta.end()) ? "qErro" : it->second;
+}
 
 void RegEx() {
 
-	std::string atual = "q0"; // Estado atual - Começa no estado inicial
-	std::set<std::string> finais = { "q7_ant", "q8_ant", "q7_m" }; // Conjunto de estados finais
-	std::map<std::pair<std::string, char>, std::string> delta; // Função de transição
-
+	std::string atual = "q0"; // Estado atual - Comeca no estado inicial
+	std::set<std::string> finais = { "A8", "M7" }; // Estados finais: A8 = antigo completo, M7 = Mercosul completo
+	Transicoes delta; // Funcao de transicao
 
 	std::string placa;
 	std::getline(std::cin, placa);
-	
+	if (!placa.empty() && placa.back() == '\r') placa.pop_back(); // entrada com fim de linha do Windows
 
-	// Montando as regras de transição
-	// q0 -> q1 -> q2 -> q3 || Letras
+	// ---------------------------------------------------------------
+	// TRILHO COMUM: q0 -> q1 -> q2 -> q3 (tres letras maiusculas)
+	// ---------------------------------------------------------------
 	for (char l = 'A'; l <= 'Z'; l++) {
 		delta[{"q0", l}] = "q1";
 		delta[{"q1", l}] = "q2";
 		delta[{"q2", l}] = "q3";
 	}
-	// q3 -> q4 || Primeiro número
+
+	// ---------------------------------------------------------------
+	// RAMO ANTIGO: q3 --'-'--> A4 -> A5 -> A6 -> A7 -> A8 (4 digitos)
+	// (incluido aqui so para o programa compilar e ser testado inteiro;
+	//  o bloco acima/abaixo marcado como ANTIGO e da parte do colega)
+	// ---------------------------------------------------------------
+	delta[{"q3", '-'}] = "A4";
 	for (char d = '0'; d <= '9'; d++) {
-		delta[{"q3", d}] = "q4";
+		delta[{"A4", d}] = "A5";
+		delta[{"A5", d}] = "A6";
+		delta[{"A6", d}] = "A7";
+		delta[{"A7", d}] = "A8";
 	}
 
-	// Antigo com hifen
-	delta[{"q4", '-'}] = "q5_ant";
+	// ---------------------------------------------------------------
+	// RAMO MERCOSUL: q3 --digito--> M4 --letra--> M5 --digito--> M6 --digito--> M7
+	// ---------------------------------------------------------------
 	for (char d = '0'; d <= '9'; d++) {
-		delta[{"q4", d}] = "q5_ant";
-		delta[{"q5_ant", d}] = "q6_ant";
-		delta[{"q6_ant", d}] = "q7_ant";
-		delta[{"q7_ant", d}] = "q8_ant";
+		delta[{"q3", d}] = "M4"; // 4o simbolo e digito: decide o formato Mercosul
+		delta[{"M5", d}] = "M6"; // 1o dos 2 digitos finais
+		delta[{"M6", d}] = "M7"; // 2o dos 2 digitos finais (estado final)
 	}
-
-	// Antigo sem hifen
-	for (char d = '0'; d <= '9'; d++) {
-		delta[{"q4", d}] = "q5_ant";
-	}
-
-	// Mercosul
 	for (char l = 'A'; l <= 'Z'; l++) {
-		delta[{"q4", l}] = "q5_mercosul";
-		
+		delta[{"M4", l}] = "M5"; // 5o simbolo e a letra
 	}
 
-	for (char d = '0'; d <= '9'; d++) {
-		delta[{"q5_mercosul", d}] = "q6_mercosul";
-		delta[{"q6_mercosul", d}] = "q7_m";
+	// ---------------------------------------------------------------
+	// POCO: qErro volta para qErro com QUALQUER simbolo (os 256 valores de char).
+	// A8 e M7 nao tem transicao propria: qualquer simbolo depois do fim da
+	// placa cai no poco pelo "padrao" de proximo().
+	// ---------------------------------------------------------------
+	for (int c = 0; c < 256; c++) {
+		delta[{"qErro", static_cast<char>(c)}] = "qErro";
 	}
 
-	// Percorre a string placa e atualiza o estado atual com base na função de transição
-	for (int i = 0; i < placa.size(); i++) {
-		char c = placa[i];
-
-
-		if (delta.count({ atual, c }) == 0) return; // se a transição não existir, a placa é inválida
-		atual = delta[{ atual, c }]; // Atualiza o estado atual com base na função de transição
-		if ((c < 'A' || c > 'Z') && (c < '0' || c > '9') && (c != '-')) return; // se o caractere não for uma letra, número ou hífen, a placa é inválida
-		if (c != '-' && !std::isupper(c)) return; // se o caractere não for maiúscula, a placa é inválida
-
+	// Le a placa inteira. Nao ha mais "return" no meio do laco: um erro leva
+	// ao poco, que absorve o resto da palavra, e o resultado sai sempre no fim.
+	for (char c : placa) {
+		atual = proximo(delta, atual, c);
 	}
 
-	// Verifica se o estado atual é final
-	finais.count(atual) > 0 ? std::cout << "Placa válida" : std::cout << "Placa inválida";
-
+	// Aceita somente se terminou em estado final; o estado diz o formato.
+	if (atual == "A8") {
+		std::cout << "Placa aceita (formato antigo)";
+	}
+	else if (atual == "M7") {
+		std::cout << "Placa aceita (formato Mercosul)";
+	}
+	else {
+		std::cout << "Placa rejeitada";
+	}
 	std::cout << std::endl;
-
-	return;
 }
 
 int main() {
