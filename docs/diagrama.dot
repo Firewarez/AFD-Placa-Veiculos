@@ -15,8 +15,8 @@ digraph AFD_Placas {
     inicio -> q0;
 
     // Estados finais
-    q8_ant [shape=doublecircle];
-    q7_m   [shape=doublecircle];
+    A8 [shape=doublecircle];
+    M7   [shape=doublecircle];
 
     // Poço (estado de erro)
     qErro [shape=circle, style=filled, fillcolor="#eeeeee", color="#888888"];
@@ -27,17 +27,17 @@ digraph AFD_Placas {
     q2 -> q3 [label="A-Z"];
 
     // Ramo antigo: hífen + 4 dígitos
-    q3     -> q4_ant [label="-"];
-    q4_ant -> q5_ant [label="0-9"];
-    q5_ant -> q6_ant [label="0-9"];
-    q6_ant -> q7_ant [label="0-9"];
-    q7_ant -> q8_ant [label="0-9"];
+    q3     -> A4 [label="-"];
+    A4 -> A5 [label="0-9"];
+    A5 -> A6 [label="0-9"];
+    A6 -> A7 [label="0-9"];
+    A7 -> A8 [label="0-9"];
 
     // Ramo Mercosul: dígito, letra, 2 dígitos
-    q3          -> q4          [label="0-9"];
-    q4          -> q5_mercosul [label="A-Z"];
-    q5_mercosul -> q6_mercosul [label="0-9"];
-    q6_mercosul -> q7_m        [label="0-9"];
+    q3          -> M4          [label="0-9"];
+    M4          -> M5 [label="A-Z"];
+    M5 -> M6 [label="0-9"];
+    M6 -> M7        [label="0-9"];
 
     // Transições para o poço (tracejadas e cinza)
     edge [style=dashed, color="#888888", fontcolor="#666666"];
@@ -45,14 +45,14 @@ digraph AFD_Placas {
     q1 -> qErro [label="0-9, -, outros"];
     q2 -> qErro [label="0-9, -, outros"];
     q3 -> qErro [label="A-Z, outros"];
-    q4_ant -> qErro [label="A-Z, -, outros"];
-    q5_ant -> qErro [label="A-Z, -, outros"];
-    q6_ant -> qErro [label="A-Z, -, outros"];
-    q7_ant -> qErro [label="A-Z, -, outros"];
-    q4 -> qErro [label="0-9, -, outros"];
-    q5_mercosul -> qErro [label="A-Z, -, outros"];
-    q6_mercosul -> qErro [label="A-Z, -, outros"];
-    q8_ant -> qErro [label="qualquer símbolo"];
-    q7_m   -> qErro [label="qualquer símbolo"];
+    A4 -> qErro [label="A-Z, -, outros"];
+    A5 -> qErro [label="A-Z, -, outros"];
+    A6 -> qErro [label="A-Z, -, outros"];
+    A7 -> qErro [label="A-Z, -, outros"];
+    M4 -> qErro [label="0-9, -, outros"];
+    M5 -> qErro [label="A-Z, -, outros"];
+    M6 -> qErro [label="A-Z, -, outros"];
+    A8 -> qErro [label="qualquer símbolo"];
+    M7   -> qErro [label="qualquer símbolo"];
     qErro  -> qErro [label="qualquer símbolo"];
 }
